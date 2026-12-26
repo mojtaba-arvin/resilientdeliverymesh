@@ -1,12 +1,12 @@
 {
-  "repository": "mojtaba-arvin/github-repository-bootstrap",
+  "repository": "mojtaba-arvin/resilientdeliverymesh",
   "default_branch": "main",
   "observed_at": null,
   "managed_paths": {
     ".github/agent-policy.json": {
       "exists": true,
       "readable": true,
-      "sha256": "3d69b216de4471775ecb00a542654b53bd670db2e194776f39d79fc99b6f6e32"
+      "sha256": "5832f9fb8b2a68e017b2db428b358c0569d866defdf109e5b2214b02d4a4ad48"
     },
     ".github/workflows/agent-task.yml": {
       "exists": true,

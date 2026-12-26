@@ -65,8 +65,8 @@ class WorkflowSecurityTests(unittest.TestCase):
         import json
         policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
         manifest = json.loads((ROOT / "bootstrap-manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(policy["trusted_actor_ids"], [])
-        self.assertEqual(manifest["identity"]["trusted_actor_ids"], [])
+        self.assertEqual(policy["trusted_actor_ids"], [6056661])
+        self.assertEqual(manifest["identity"]["trusted_actor_ids"], [6056661])
 
     def test_task_workflow_keeps_gateway_requester_separate_from_gateway_app_actor(self):
         content = (ROOT / ".github/workflows/agent-task.yml").read_text(encoding="utf-8")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import shutil
 import tempfile
@@ -19,6 +20,18 @@ class InitializerCoreTests(unittest.TestCase):
         (root / ".github").mkdir()
         shutil.copy2(ROOT / ".github/agent-policy.json", root / ".github/agent-policy.json")
         shutil.copy2(ROOT / "bootstrap-manifest.json", root / "bootstrap-manifest.json")
+        policy_path = root / ".github/agent-policy.json"
+        manifest_path = root / "bootstrap-manifest.json"
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        policy["trusted_actor_ids"] = []
+        manifest["identity"]["trusted_actor_ids"] = []
+        policy_text = json.dumps(policy, indent=2, ensure_ascii=False) + "\n"
+        manifest["desired_state"]["managed_paths"][".github/agent-policy.json"]["sha256"] = hashlib.sha256(
+            policy_text.encode("utf-8")
+        ).hexdigest()
+        policy_path.write_text(policy_text, encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         template = ROOT / initializer.EXECUTION_SPEC_TEMPLATE
         destination = root / initializer.EXECUTION_SPEC_TEMPLATE
         destination.parent.mkdir(parents=True)

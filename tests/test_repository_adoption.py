@@ -379,6 +379,7 @@ class ManifestMigrationPreviewTests(unittest.TestCase):
             for path in self.source_paths
         }
         self.policy = json.loads((self.root / ".github/agent-policy.json").read_text(encoding="utf-8"))
+        self.policy["trusted_actor_ids"] = []
 
     def run_preview(self, manifest, policy=None):
         source_tree = {path: {"path": path} for path in self.source_paths}

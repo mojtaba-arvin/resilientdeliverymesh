@@ -1,4 +1,28 @@
-# GitHub Repository Bootstrap
+# ResilientDeliveryMesh
+
+**Status: candidate — product readiness is deferred.**
+
+ResilientDeliveryMesh is a proposed network-resilience and adaptive application-delivery capability for digital products. The concept combines real-user network telemetry, deep-link and redirect failure detection, and controlled fallback behavior on selected critical paths, with measured redirect, payment, and conversion outcomes.
+
+This repository is a prepared engineering foundation only. It does not collect production telemetry, diagnose network failures, proxy traffic, alter payment flows, or make live fallback decisions. No design partner, production deployment topology, consent model, network dataset, or measured baseline is connected.
+
+## Product readiness boundary
+
+Product implementation remains deferred until the project has:
+- A named accountable owner and a high-traffic digital-product design partner with validated first journeys.
+- A precise boundary against Resilient-Delivery's durable file/data transfer, retry, idempotency, and offline-delivery contracts.
+- A consent and privacy design for ISP, approximate location, device, app-version, and network telemetry, including minimization, retention/deletion, and user transparency.
+- A documented deployment topology and trust boundary for any edge/proxy behavior, including data residency and operator responsibilities.
+- Payment/deep-link fallback safety rules, deterministic rollback, idempotency, anti-loop protections, and explicit fail-open/fail-closed behavior.
+- Baseline metrics and measurable service-level thresholds for redirect success, latency, payment completion, conversion, false alarms, and fallback impact.
+- Representative permissioned telemetry fixtures, reproducible failure simulations, controlled experiments, security testing, and independent validation.
+- Evidence of non-overlap with connector, reliable-transfer, and AI-evaluation capabilities, plus an approved distribution/support/naming strategy.
+
+**Naming status:** ResilientDeliveryMesh is provisional and not legally or commercially cleared.
+
+Do not route real payment traffic through this repository or claim improved conversion/reliability. No production proxy, payment integration, network coverage, or outcome improvement is implemented or verified.
+
+---
 
 [GitHub Repository Bootstrap — repository template for AI agent pending-work recovery](https://mojtaba-arvin.github.io/github-repository-bootstrap/)
 
