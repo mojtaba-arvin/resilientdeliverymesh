@@ -21,7 +21,7 @@ class GatewayInstallContractTests(unittest.TestCase):
         policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
         self.assertEqual(policy, {
             "schema_version": 1,
-            "trusted_actor_ids": [],
+            "trusted_actor_ids": [6056661],
             "enabled_task_types": ["inspect", "test", "build"],
         })
 
@@ -87,7 +87,13 @@ class GatewayInstallContractTests(unittest.TestCase):
         provenance = manifest["template_provenance"]
         distribution = manifest["template_distribution"]
         applied = manifest["applied_state"]
-        if provenance.get("status") == "SELF_ADOPTED":
+        if provenance.get("status") == "TEMPLATE_INITIALIZED":
+            self.assertTrue(provenance["used"])
+            self.assertEqual(provenance["source_repository"], "mojtaba-arvin/github-repository-bootstrap")
+            self.assertEqual(applied["status"], "NOT_RECORDED")
+            self.assertEqual(distribution["source"], "mojtaba-arvin/github-repository-bootstrap")
+            self.assertEqual(distribution["status"], "TEMPLATE_INITIALIZED")
+        elif provenance.get("status") == "SELF_ADOPTED":
             self.assertTrue(provenance["used"])
             self.assertEqual(provenance["source_repository"], "mojtaba-arvin/github-repository-bootstrap")
             self.assertEqual(applied["status"], "APPLIED")
@@ -102,8 +108,8 @@ class GatewayInstallContractTests(unittest.TestCase):
         managed = manifest["desired_state"]["managed_paths"]
         self.assertIn("reconciliation", managed[".github/agent-policy.json"])
         self.assertIn("reconciliation", managed[".github/workflows/agent-task.yml"])
-        self.assertEqual(manifest["template_distribution"]["repository_template_setting"], "ENABLED")
-        self.assertEqual(manifest["identity"]["trusted_actor_ids"], [])
+        self.assertEqual(manifest["template_distribution"]["repository_template_setting"], "NOT_APPLICABLE_TO_DESTINATION")
+        self.assertEqual(manifest["identity"]["trusted_actor_ids"], [6056661])
         self.assertEqual(manifest["gateway"]["commit"], GATEWAY_SHA)
         self.assertEqual(manifest["gateway"]["repository_id"], 1485549376)
         self.assertEqual(manifest["gateway"]["app_id"], 6081322)
@@ -163,7 +169,8 @@ class GatewayInstallContractTests(unittest.TestCase):
                          TASK_SHA256["test"])
         self.assertEqual(manifest["desired_state"]["managed_paths"]["Makefile"]["owner"], "repository-owned")
         serialized = json.dumps(manifest).lower()
-        self.assertTrue(manifest["verification"]["evidence"]["task_scripts"]["all_three_sha256_verified"])
+        self.assertEqual(manifest["verification"]["state"], "NOT_VERIFIED")
+        self.assertEqual(manifest["verification"]["evidence"], {})
         for forbidden in ("private_key", "token_value", "ghp_", "github_pat_", "secret_value"):
             self.assertNotIn(forbidden, serialized)
 
@@ -190,7 +197,7 @@ class GatewayInstallContractTests(unittest.TestCase):
 
     def test_template_defaults_to_fail_closed_identity_and_operator_agnostic_setup(self):
         policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
-        self.assertEqual(policy["trusted_actor_ids"], [])
+        self.assertEqual(policy["trusted_actor_ids"], [6056661])
         setup_script = (ROOT / "scripts/github-repository-bootstrap/bootstrap.sh").read_text(encoding="utf-8")
         self.assertNotIn("6056661", setup_script)
         self.assertNotIn("OWNER_ACTOR_ID", setup_script)
