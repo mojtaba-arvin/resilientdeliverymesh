@@ -47,3 +47,71 @@ Until those gates are met, do not collect real-user telemetry, route production 
 There is no product runtime, production telemetry pipeline, payment integration, edge proxy, or customer-facing deployment in this repository. CI and repository-governance checks validate the engineering foundation; they do not establish product readiness or external acceptance.
 
 Follow the repository's contribution, branch, commit, evidence, and security policies for any future change. Discovery work may refine the product definition and readiness evidence. Product implementation and production use remain deferred.
+
+
+## Repository engineering baseline (inherited)
+
+This repository was initialized from the GitHub Repository Bootstrap source using GitHub's **Use this template** flow. The source template is maintained separately; ResilientDeliveryMesh is a consumer repository, not the Bootstrap implementation or canonical template source. The sections below document inherited repository-governance and maintenance procedures. They are not ResilientDeliveryMesh product capabilities.
+
+The source repository is **Template enabled**. That setting belongs to the source repository and does not make this destination a reusable template. A Personal-owned destination is supported; **no Organization is required**. Trusted Task-v1 actors are represented by a numeric GitHub user ID, not a username. Organization Projects v2 (GH-018) is an optional Gateway capability and is not required for this repository.
+
+The canonical public Agent Skill catalog is [.agents/skills/README.md](.agents/skills/README.md). The machine-maintained Pending Work index and its consistency/recovery contract are described in [pending-work-recovery.md](docs/architecture/pending-work-recovery.md). Privileged operation routing is documented in [docs/gateway-operation-routing.md](docs/gateway-operation-routing.md).
+
+A dedicated Gateway ChatGPT tool, MCP server, or connector is not required. The configured Gateway Issue Inbox is accessed through the authenticated GitHub integration; a missing direct connector mutation is a routing signal, not a tooling blocker. The standard Gateway path supports both Personal and Organization-owned destinations. The local initializer is an emergency/developer fallback only and does not provide Gateway identity attestation.
+
+## Adoption overview
+
+This repository already consumes the Bootstrap engineering baseline. Adoption guidance below describes how that inherited baseline is maintained in a consumer repository; it does not authorize or describe ResilientDeliveryMesh product implementation. Existing project-owned files and stronger governance must be preserved, and all shared changes remain pinned and reviewable.
+
+## Run an adoption preview
+
+A read-only adoption preview evaluates the exact consumer state against an immutable Bootstrap source commit. It must not create a branch, issue, commit, or pull request. Applying requires destination Contents:write, Workflows:write, Issues:write, and Pull requests:write. The preview and apply procedure uses the central Gateway contract below; local initializer fallback is not the normal agent path.
+
+### Propose a shared baseline update
+
+**Preferred agent path — Gateway-owned Preview/Apply.** The consumer does not dispatch a local workflow, mint a token, or use its `GITHUB_TOKEN` to create Issues, branches, commits, or PRs. The configured Gateway executes the registered operation through its Issue Inbox.
+
+1. Verify the target is public before sending operational metadata to a public Gateway Inbox. Private targets require a suitably private operator-controlled Gateway.
+2. Submit a Preview request using the immutable Bootstrap source SHA approved by the Gateway:
+
+```text
+gateway-request:v1
+{
+  "schema_version": 1,
+  "request_id": "agent-template-preview-0001",
+  "operation": "bootstrap.adoption",
+  "target": {"repository": "OWNER/REPOSITORY"},
+  "params": {
+    "contract_version": 1,
+    "operation": "template_update_preview",
+    "source_commit": "GATEWAY_APPROVED_FULL_BOOTSTRAP_SHA"
+  }
+}
+```
+
+3. Continue only when the result is READY and read-only. Record the exact `destination_base_sha` and `plan_digest`; verify that `no_writes=true` and `writes_performed=false`.
+4. Submit a separate Apply request with a new request ID, the exact Preview `destination_base_sha` and `plan_digest`, and the deterministic `idempotency_key` returned by Preview:
+
+```text
+gateway-request:v1
+{
+  "schema_version": 1,
+  "request_id": "agent-template-apply-0001",
+  "operation": "bootstrap.adoption",
+  "target": {"repository": "OWNER/REPOSITORY"},
+  "params": {
+    "contract_version": 1,
+    "operation": "template_update_apply",
+    "source_commit": "GATEWAY_APPROVED_FULL_BOOTSTRAP_SHA",
+    "destination_base_sha": "EXACT_40_CHARACTER_SHA_FROM_PREVIEW",
+    "plan_digest": "EXACT_SHA256_FROM_PREVIEW",
+    "idempotency_key": "EXACT_IDEMPOTENCY_KEY_FROM_PREVIEW"
+  }
+}
+```
+
+For an existing-PR update, include the same exact `existing_pr` object in Preview and Apply: `pull_request_number`, `tracking_issue_number`, `head_branch`, and `head_sha`. Apply must recompute Preview and reject a stale base, changed source, or digest mismatch. A successful Apply creates or updates a destination PR; it does not merge the PR, enable Auto-merge, change repository settings, or bypass destination checks. Verify the exact PR head, changed paths, modes, and content before enabling Auto-merge or merging under the destination's policy.
+
+## Development and validation
+
+The inherited engineering baseline is validated by the destination's own CI. Run the repository's documented test and policy targets when changing its workflows, skills, validators, or governance. A green PR gate verifies the engineering foundation only; it does not establish product readiness, external acceptance, production telemetry rights, payment safety, or deployment approval.
