@@ -57,3 +57,10 @@ The manifest separates desired state, observed state, applied state, and migrati
 ## Central Gateway operation routing
 
 The installed target-local task-v1 workflow is deliberately read-only and limited to inspect/test/build. Privileged GitHub API operations are separate central Gateway capabilities; they are not added as target-local privileged workflows. Agents must follow [Gateway operation routing](gateway-operation-routing.md), resolve the operator-configured Gateway repository, verify Gateway/target visibility before submission, check the live operation registry, and verify the correlated terminal result. The Gateway App is installed on each target repository as an external GitHub App installation; its credentials remain only in the Gateway repository and are not copied by template creation.
+
+
+## Repository-specific branch lifecycle override
+
+The shared Bootstrap administration baseline defaults `delete_branch_on_merge=true`. This consumer intentionally overrides that one setting: `delete_branch_on_merge=false`. The owner requires task-branch deletion to remain a separate, evidence-backed Gateway GH-005 action after the exact PR is merged and all unique branch content and dependencies have been checked. GitHub must not silently delete a branch as a side effect of merging its PR.
+
+This is a stricter lifecycle control, not a relaxation of `main` protection. Repository-level Auto-merge remains enabled after administrator-authorized GH-024 reconciliation. Existing merge methods, Rulesets, required checks, and branch protections are preserved. Agents must use Gateway GH-005 for every task-branch deletion and verify read-after-delete; direct ref deletion and GitHub's automatic delete-on-merge setting are not permitted for this repository.
