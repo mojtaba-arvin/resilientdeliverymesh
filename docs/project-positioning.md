@@ -1,131 +1,87 @@
 # Project Positioning and Repository Metadata
 
-This document records the evidence-based product description and public discovery metadata for GitHub Repository Bootstrap. It is intended to keep the README, GitHub repository About section, talks, and release descriptions consistent.
+**Portfolio disposition: DEFER.** This repository exists as an authorized engineering foundation only. This document describes a candidate product hypothesis; it does not establish validated demand, implementation, deployment, or performance.
 
-## One-sentence description
+## Candidate one-sentence description
 
-GitHub Repository Bootstrap is a GitHub-native foundation for creating and adopting repositories, safely evolving shared engineering standards, and coordinating recoverable agent work through repository-owned state and a single canonical workflow writer.
+ResilientDeliveryMesh is a proposed network-resilience and adaptive application-delivery capability for digital products, intended to detect deep-link and redirect failures under variable connectivity, evaluate controlled fallback behavior on selected critical journeys, and measure the resulting user and business outcomes.
 
-## The problem
+## Problem hypothesis
 
-A repository template is effective at project creation, but it does not by itself solve the ongoing maintenance of shared engineering practices.
+High-traffic digital products may experience deep-link and redirect failures that vary by ISP, approximate location, device, app version, and network conditions. Those failures can disrupt sign-in, checkout, payment redirects, or other critical application journeys.
 
-Teams and individual maintainers commonly face three related problems:
+This is a hypothesis, not a validated customer problem. No design partner, first journey, permissioned telemetry source, baseline, or measured failure distribution has been established.
 
-1. Repeating the same baseline setup across repositories creates maintenance drift.
-2. Blindly synchronizing template files can overwrite destination-specific work or governance.
-3. Moving all lifecycle decisions into a central service can create operational coupling and a new control-plane dependency.
-4. Agent work is fragile across crashes, lost context, and concurrent runs; external managers and state stores solve this by taking repository ownership away from the destination.
+## Candidate capability boundary
 
-Bootstrap addresses shared-baseline maintenance and agent-work recovery while preserving destination ownership and autonomy.
+The concept may eventually include:
 
-## What the project provides
+- Consent-governed, minimized real-user network and application-path telemetry.
+- Detection and classification of deep-link, redirect, and selected application-path failures.
+- A policy layer for evaluating controlled fallback behavior on explicitly selected journeys.
+- Measurement of redirect success, latency, payment completion, conversion, false alarms, and fallback effects.
 
-### Initialize new repositories
+None of these product capabilities is currently implemented or verified in this repository. The precise product form—SDK/library, application-level policy layer, edge component, or separately operated service—remains unresolved.
 
-A new repository can be created from the GitHub template and then initialized through a destination-owned workflow. Initialization is proposed as a pull request and requires destination-side review. GitHub template creation does not copy repository settings, secrets, permissions, or Actions configuration; those remain explicit destination setup and verification tasks.
+## Non-overlap and exclusions
 
-### Adopt existing repositories
+The boundary must remain distinct from [Resilient-Delivery](https://github.com/mojtaba-arvin/resilient-delivery), whose established scope is reliable file/data transfer, resumability, integrity, retries, idempotency, and intermittent-network recovery.
 
-An existing project does not need to be recreated. Adoption observes a bounded set of relevant paths at an exact destination commit, produces a read-only plan, classifies ownership, and proposes compatible Bootstrap capabilities and a destination manifest through a reviewable pull request. Project-specific files are preserved; ambiguous collisions fail closed.
+ResilientDeliveryMesh must not duplicate that transfer contract or become a generic CDN, general-purpose proxy, payment processor, connector framework, or network operator. Shared connector, reliable-transfer, and AI-evaluation capabilities are candidate dependencies only; their contracts, owners, availability, licensing, and operational status must be verified before integration.
 
-### Update shared capabilities
+## Intended users and buyers — unvalidated
 
-Adopters can select an immutable Bootstrap source commit. The updater compares only explicitly `bootstrap-managed` paths, uses recorded content digests to detect local drift, and creates a destination pull request for eligible changes. It does not silently synchronize every repository, delete removed files, overwrite local edits, write directly to the default branch, or merge/enable Auto-merge as part of Apply. After exact PR read-back, the invoking agent may enable Auto-merge separately when all destination-required gates remain enforced.
+The initial audience hypothesis is product and engineering teams responsible for high-traffic digital experiences with critical deep-link or redirect journeys. The accountable buyer, operator, end-user roles, first vertical, and design partner are still open decisions. Do not describe this audience as validated.
 
-## Core engineering ideas
+## Deployment and operating model — open
 
-- **Ownership-aware updates:** `bootstrap-managed`, `repository-owned`, `owner-managed`, and `externally-managed` paths have distinct authority boundaries.
-- **Immutable provenance:** source revisions and destination base commits are pinned so a plan has a reproducible input state.
-- **Digest-based drift detection:** existing content is compared with recorded and expected digests; unexpected local changes become conflicts.
-- **Preview/apply separation:** planning is read-only; apply is bound to the exact destination base, plan digest, and idempotency key.
-- **Concurrency and retry safety:** stale destination state is rejected; retries reuse only matching work rather than overwriting divergent branches.
-- **Pull-request governance:** destination CI and maintainers retain final acceptance and merge authority.
-- **Read-back verification:** the resulting PR head, changed paths, file modes, and content digests are checked before completion is claimed.
-- **Decoupled components:** Bootstrap owns its public baseline and update contract; Gateway can provide authorized orchestration; the destination owns its application, settings, credentials, and final decisions.
-- **Repository-native recovery:** one dedicated open Issue stores the compact Pending Work index; one destination-owned event workflow is its canonical writer; agents read and resume rather than publish state.
-- **Serialized writer and atomic claims:** GitHub Actions concurrency control serializes snapshot publication; deterministic Issue refs use GitHub's atomic create-ref operation to converge concurrent claims.
-- **Rebuild, do not replay:** each refresh reconstructs the snapshot from current GitHub Issues, PRs, and branches. Partial coverage is explicit and never interpreted as proof of absence.
-- **Fail-closed relationships:** ambiguous or unknown links between Issues, branches, and PRs require inspection; stale/orphaned work is not automatically deleted or overwritten.
+The deployment layer is unresolved. Before selecting an SDK, in-app library, edge/proxy component, or hosted service, document:
 
-## Intended audience
+- Trust boundaries, traffic/data flow, and operator responsibilities.
+- Data residency and jurisdictional constraints.
+- Failure isolation, observability, incident response, and rollback.
+- Whether any network or payment-path behavior requires customer-controlled infrastructure.
+- Compatibility with existing proxies, CDNs, identity systems, payment providers, and app platforms.
 
-- Senior and Staff engineers maintaining multiple repositories.
-- Tech leads responsible for consistent engineering practices across projects.
-- Platform and developer-experience engineers building lightweight, GitHub-native paved roads.
-- Teams introducing repository-aware AI coding agents and reusable Agent Skills under explicit governance.
+No production traffic or payment path may be routed through this repository while these decisions remain open.
 
-The project is especially relevant when maintainers want reusable standards but cannot accept destructive template synchronization or mandatory centralized runtime infrastructure.
+## Data, privacy, and safety requirements
 
-## Relationship to current engineering trends
+Potential telemetry categories include ISP, approximate location, device, app version, network condition, deep-link/redirect outcome, and selected journey outcome. Any future collection requires a documented lawful basis, meaningful consent and transparency, data minimization, precision limits, tenant/access controls, retention and deletion behavior, and approved data residency.
 
-Bootstrap has meaningful overlap with several established areas, but should not be described as a complete product in each category:
+Any fallback affecting payment or other critical journeys requires explicit idempotency, anti-loop protections, deterministic rollback, fail-open/fail-closed policy, auditability, human override, and independent security and payment-flow review. No such controls are currently implemented or certified.
 
-| Area | Relationship | Accurate claim |
-|---|---|---|
-| Platform Engineering | Provides reusable repository capabilities and a lightweight paved-road foundation. | A GitHub-native building block for platform engineering, not a complete Internal Developer Platform. |
-| Golden Paths | Packages repeatable repository conventions, workflows, and engineering guidance. | Supports reusable, adaptable engineering paths without forcing every repository to be identical. |
-| Developer Experience | Reduces repeated setup and makes shared practices discoverable and maintainable. | Improves repository onboarding and baseline maintenance. |
-| GitOps / change governance | Uses versioned inputs, declarative ownership metadata, reviewable pull requests, and verification. | Applies Git-based change-control ideas to shared repository files; it is not a general infrastructure reconciler. |
-| Agentic / AI-assisted engineering | Publishes discoverable Agent Skills and repository guidance with explicit triggers and authority boundaries, plus a repository-local recovery index for in-progress work. | Makes repository workflows more agent-operable and recoverable; it is not an autonomous agent runtime or general-purpose multi-agent scheduler. |
+## Candidate outcomes and measurement
 
-Use these connections to explain the engineering context, not as unsupported claims of category leadership or market adoption.
+Potential measures include redirect/deep-link success, time-to-redirect, latency, payment completion, conversion, false-positive rate, fallback activation rate, rollback rate, and adverse impact. Baselines, measurement windows, attribution methods, sample sizes, and acceptance thresholds have not been established. No improvement claim is permitted until controlled, permissioned evaluation supports it.
 
-## What Bootstrap is not
+## Readiness gates before implementation
 
-- Not a repository fleet manager, inventory dashboard, or continuous drift-monitoring service.
-- Not an external control plane, hosted state server, external queue, or central database for Pending Work. The writer queue is GitHub Actions concurrency; the state record is a GitHub Issue in the destination repository.
-- Not a transactional event ledger or strongly consistent task database; the recovery index is eventually consistent and explicitly records incomplete coverage.
-- Not a general-purpose repository lifecycle manager.
-- Not a mechanism for forcing every adopter to the same version or automatically rolling out changes.
-- Not a replacement for destination CI, branch protection, code review, or maintainer judgment.
-- Not a complete Internal Developer Platform or autonomous AI-agent runtime.
+1. Named accountable owner and a high-traffic design partner.
+2. Validated first journeys and current failure evidence.
+3. Explicit product-layer decision and non-overlap review.
+4. Telemetry consent/privacy, minimization, retention/deletion, and data-rights design.
+5. Deployment topology, trust boundaries, data residency, and operating ownership.
+6. Payment/deep-link fallback safety and rollback contract.
+7. Baselines, thresholds, permissioned fixtures, reproducible simulations, and independent validation.
+8. Distribution/support decision and legal/brand/name clearance.
 
-## Recommended GitHub About metadata
+Until these gates are satisfied, the product remains DEFER. Repository creation authorization does not authorize implementation, production telemetry, payment traffic handling, or deployment.
 
-### Description
+## Naming status
 
-Use this concise description in the repository About field:
+ResilientDeliveryMesh is a provisional planning identity. It is not legally or commercially cleared. Exact product category, package/distribution identifiers, domains, social handles, competitor similarity, and trademark checks remain incomplete. Do not reserve or publish additional product identifiers on the assumption that this name is approved.
 
-> GitHub-native repository standards and agent work recovery: one repo-local state Issue, one canonical workflow writer, no external state plane.
+## GitHub About metadata
 
-### Website
+**Description (candidate wording):**
 
-Do not set a separate Website URL until the project has a dedicated documentation site or maintained demo. The README and architecture documents already provide the canonical project entry points; linking the repository back to itself adds little value.
+> Network resilience and adaptive delivery for digital products, collecting real-user network telemetry by ISP, location, device, and app version, detecting deep-link and redirect failures, and applying controlled fallback or lightweight proxy behavior on critical payment paths while measuring redirect, payment, and conversion outcomes.
 
-### Topics
+The description is a statement of intended scope, not implemented capability. Keep the candidate/deferred status prominent in the README and release messaging.
 
-Recommended initial topics, ordered by relevance:
+**Topics:** `network-resilience`, `adaptive-delivery`, `deep-link-reliability`, `payment-redirects`, `real-user-monitoring`, `network-observability`, `edge-proxy`.
 
-- `github-template`
-- `repository-template`
-- `platform-engineering`
-- `developer-experience`
-- `repository-governance`
-- `engineering-standards`
-- `github-actions`
-- `automation`
-- `agent-skills`
-- `ai-agents`
-- `agent-coordination`
-- `agent-recovery`
+## Change control
 
-Keep the topic set focused. Revisit it when the public feature set changes; do not add unrelated popular topics merely to chase search traffic.
-
-## Public messaging
-
-### Short
-
-Repository-native engineering standards and recoverable agent work—without an external control plane.
-
-### Medium
-
-Create and adopt repositories, evolve shared engineering standards safely, and recover agent work from repository-owned state with one canonical writer, serialized refreshes, atomic claims, and fail-closed relationship checks.
-
-### Technical differentiator
-
-Unlike a file-copy template or external agent manager, Bootstrap preserves destination ownership. Its Pending Work index lives in one GitHub Issue, is rebuilt by one destination-owned workflow, and is read—not written—by agents. Serialized refreshes and atomic Git ref claims coordinate concurrent work; ambiguous or incomplete evidence fails closed. The snapshot is eventually consistent, not a transactional event log. The complete writer, refresh, claim, and recovery contract is documented in [Pending Work Recovery and Auto-merge Lifecycle](architecture/pending-work-recovery.md). Separately, versioned template updates use explicit ownership, immutable provenance, drift detection, preview/apply binding, and reviewed pull requests.
-
-## Evidence required for stronger claims
-
-Before claiming broad adoption, measurable productivity gains, production-grade compatibility across all agent hosts, or complete end-to-end Gateway operation, publish corresponding evidence. Tests establish deterministic behavior for covered cases; live adopter evidence requires authorized destination runs, reviewed pull requests, exact-head verification, and destination read-back.
+Changes to this positioning document must preserve the DEFER boundary unless a dated, evidence-backed portfolio decision explicitly changes it. Product implementation cannot be inferred from repository existence, green CI, or a completed bootstrap PR.
