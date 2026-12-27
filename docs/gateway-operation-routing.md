@@ -159,3 +159,8 @@ When Gateway updates an existing PR branch through GH-020, the target's live bas
 ## Gateway permission and lifecycle preflight
 
 Before a privileged operation, distinguish Gateway control-plane permissions, Gateway atomic-claim storage, the exact target App installation token, and any target workflow `GITHUB_TOKEN`. Do not report a Gateway claim-write failure as a target `workflows:write` failure, and do not widen target permissions as a generic workaround. Require exact deployed-SHA evidence, operation-specific minimum permissions, enabled workflow/input compatibility where applicable, and terminal lifecycle metadata before Apply. See the [Gateway compatibility preflight contract](reference/gateway-compatibility-preflight-v1.md) for the failure taxonomy and ownership boundaries.
+
+
+## ResilientDeliveryMesh-specific branch cleanup control
+
+This repository intentionally keeps GitHub delete_branch_on_merge=false; merged task branches must be deleted only through the configured Gateway GH-005 lifecycle after exact-SHA, merged-content, and dependency checks. This is a stricter target-specific exception to the shared Bootstrap default. The current initialization PR omits the optional repository_administration manifest block because its pinned Bootstrap v1.0.9 validator rejects the explicit false value. Do not change the setting to true to satisfy that validator. Target Issue #4 and upstream Bootstrap issue #1154 track the reviewed follow-up that will record the override in the manifest after schema support is available.
