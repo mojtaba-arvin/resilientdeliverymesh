@@ -71,6 +71,8 @@ A read-only adoption preview evaluates the exact consumer state against an immut
 
 **Preferred agent path — Gateway-owned Preview/Apply.** The consumer does not dispatch a local workflow, mint a token, or use its `GITHUB_TOKEN` to create Issues, branches, commits, or PRs. The configured Gateway executes the registered operation through its Issue Inbox.
 
+The separate initial-adoption Apply path requires destination Contents:write, Workflows:write, Issues:write, and Pull requests:write. Those initial-adoption permissions must not be confused with the narrower registered permissions of a shared-baseline Gateway update.
+
 1. Verify the target is public before sending operational metadata to a public Gateway Inbox. Private targets require a suitably private operator-controlled Gateway.
 2. Submit a Preview request using the immutable Bootstrap source SHA approved by the Gateway:
 
