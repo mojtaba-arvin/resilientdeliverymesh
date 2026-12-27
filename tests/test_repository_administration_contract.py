@@ -27,7 +27,7 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
         admin = manifest["repository_administration"]
         self.assertEqual(admin["contract_version"], 1)
         self.assertIs(admin["desired"]["allow_auto_merge"], True)
-        self.assertIs(admin["desired"]["delete_branch_on_merge"], True)
+        self.assertIs(admin["desired"]["delete_branch_on_merge"], False)
         self.assertEqual(admin["desired"]["merge_methods"], "PRESERVE_EXISTING")
         self.assertEqual(admin["desired"]["rulesets"], "PRESERVE_EXISTING")
         self.assertEqual(admin["observed"]["status"], "NOT_OBSERVED")
