@@ -1,6 +1,6 @@
 # ResilientDeliveryMesh
 
-<badge>DEFER — repository foundation only</badge>
+**Status: DEFER — repository foundation only.**
 
 ResilientDeliveryMesh is a **proposed** network-resilience and adaptive application-delivery capability for digital products. The candidate concept is to understand deep-link and redirect failures under variable connectivity, evaluate controlled fallback behavior on selected critical paths, and measure redirect, payment, and conversion outcomes.
 
