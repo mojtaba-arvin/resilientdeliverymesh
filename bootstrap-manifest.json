@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "repository": "mojtaba-arvin/github-repository-bootstrap",
+  "repository": "mojtaba-arvin/resilientdeliverymesh",
   "default_branch": "main",
   "profile": "standard-agent",
   "creation": {
@@ -714,7 +714,7 @@
     "contract_version": 1,
     "desired": {
       "allow_auto_merge": true,
-      "delete_branch_on_merge": true,
+      "delete_branch_on_merge": false,
       "merge_methods": "PRESERVE_EXISTING",
       "rulesets": "PRESERVE_EXISTING"
     },
