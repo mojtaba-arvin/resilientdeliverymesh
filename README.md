@@ -50,6 +50,7 @@ Until those gates are met, do not collect real-user telemetry, route production 
 ## Repository guide
 
 - [Repository governance](docs/repository-governance.md)
+- [Branch-policy attestation maintenance](docs/branch-policy-attestation.md)
 - [Agent instructions](AGENTS.md)
 
 ## Development status
