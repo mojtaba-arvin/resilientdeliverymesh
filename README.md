@@ -23,7 +23,7 @@ The product boundary is not finalized. The candidate may become an application-l
 5. Payment/deep-link fallback safety rules: idempotency, anti-loop protections, deterministic rollback, explicit fail-open/fail-closed behavior, and human override.
 6. Baseline metrics and measurable acceptance thresholds for redirect success, latency, payment completion, conversion, false alarms, and fallback impact.
 7. Permissioned test fixtures, reproducible failure simulations, controlled experiments, security testing, and independent validation.
-8. Verified non-overlap with shared connector, reliable-transfer, and AI-evaluation capabilities, plus an approved distribution/support model and naming clearance.
+8. Verified non-overlap with existing integration/connectors, reliable file/data transfer, and evaluation/observability capabilities, plus an approved distribution/support model and naming clearance.
 
 Until those gates are met, do not collect real-user telemetry, route production traffic, proxy payment paths, publish a production integration, or claim reliability/conversion improvements.
 
@@ -34,11 +34,21 @@ Until those gates are met, do not collect real-user telemetry, route production 
 - Not an authorization to intercept, inspect, or retain customer traffic.
 - Not evidence of production coverage, payment safety, or measured conversion impact.
 
-## Repository guide
+## Product documentation
 
+- [Product brief](docs/product-brief.md)
+- [Candidate capability scope](docs/capability-scope.md)
+- [Adjacent competitor landscape](docs/competitor-landscape.md)
+- [Naming and positioning](docs/naming-and-positioning.md)
+- [Product discovery plan](docs/product-discovery.md)
+- [Provisional GitHub About metadata](docs/github-about.md)
+- [Provisional brand identity](docs/brand-identity.md)
 - [Product readiness and DEFER gates](docs/PRODUCT-READINESS.md)
 - [Project execution specification](docs/EXECUTION-SPECIFICATION.md)
 - [Product positioning and boundaries](docs/project-positioning.md)
+
+## Repository guide
+
 - [Repository governance](docs/repository-governance.md)
 - [Agent instructions](AGENTS.md)
 
