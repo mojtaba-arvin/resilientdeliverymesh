@@ -17,9 +17,9 @@ Network-resilience and adaptive delivery for digital products: real-user network
 7. Permissioned telemetry fixtures, reproducible failure simulations, controlled experiments, security testing, and independent validation.
 8. Non-overlap analysis, approved distribution/support model, and naming clearance.
 
-## Candidate shared dependencies
+## Candidate shared capability areas
 
-The planning record identifies integration-connector-framework, reliable-delivery-transfer, and ai-evaluation-model-operations-toolkit. Verify ownership, contracts, permitted data, security, and operational status before integrating; no availability is assumed.
+Potential shared capability areas include integration/connectors, reliable file/data transfer, and evaluation/observability. These are portfolio-level hypotheses only: no named dependency, interface, ownership, security posture, or operational availability is approved or assumed. Any future integration requires a separate contract and data-permission review.
 
 ## Explicit non-claims
 
