@@ -27,7 +27,7 @@ None of these product capabilities is currently implemented or verified in this 
 
 The boundary must remain distinct from [Resilient-Delivery](https://github.com/mojtaba-arvin/resilient-delivery), whose established scope is reliable file/data transfer, resumability, integrity, retries, idempotency, and intermittent-network recovery.
 
-ResilientDeliveryMesh must not duplicate that transfer contract or become a generic CDN, general-purpose proxy, payment processor, connector framework, or network operator. Shared connector, reliable-transfer, and AI-evaluation capabilities are candidate dependencies only; their contracts, owners, availability, licensing, and operational status must be verified before integration.
+ResilientDeliveryMesh must not duplicate that transfer contract or become a generic CDN, general-purpose proxy, payment processor, connector framework, or network operator. Integration/connectors, reliable file/data transfer, and evaluation/observability are candidate shared capability areas only; no named dependency, interface, owner, availability, licensing, or operational status is approved or assumed.
 
 ## Intended users and buyers — unvalidated
 
@@ -70,7 +70,7 @@ Until these gates are satisfied, the product remains DEFER. Repository creation 
 
 ## Naming status
 
-ResilientDeliveryMesh is a provisional planning identity. It is not legally or commercially cleared. Exact product category, package/distribution identifiers, domains, social handles, competitor similarity, and trademark checks remain incomplete. Do not reserve or publish additional product identifiers on the assumption that this name is approved.
+ResilientDeliveryMesh is a provisional working identity, not legally or commercially cleared. The GitHub repository slug `resilientdeliverymesh` is already in use for this repository; that fact does not reserve a brand or establish exclusive rights. The product category, package/distribution identifiers, domains, social handles, competitor similarity, and trademark/legal checks remain incomplete. Do not publish packages or make commercial commitments on the assumption that this name is approved.
 
 ## GitHub About metadata
 
