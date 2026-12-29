@@ -144,6 +144,52 @@ class RepositoryAdminEvidenceTests(unittest.TestCase):
         self.assertEqual(result["repository_administration"]["reconciliation"]["status"], "AWAITING_ADMIN_AUTHORIZATION")
         self.assertEqual(result["repository_administration"]["reconciliation"]["readback"], "MISMATCH")
 
+    def test_explicit_false_branch_deletion_policy_is_accepted_and_verified(self):
+        original = manifest()
+        original["repository_administration"]["desired"]["delete_branch_on_merge"] = False
+        settings = audit()["settings"] | {"delete_branch_on_merge": False}
+        result = record_repository_admin_evidence(original, audit(settings=settings))
+        admin = result["repository_administration"]
+        self.assertFalse(admin["observed"]["settings"]["delete_branch_on_merge"])
+        self.assertEqual(admin["reconciliation"]["status"], "NOT_REQUESTED")
+        self.assertEqual(admin["reconciliation"]["readback"], "MATCH")
+
+    def test_explicit_false_branch_deletion_policy_mismatch_is_not_verified(self):
+        original = manifest()
+        original["repository_administration"]["desired"]["delete_branch_on_merge"] = False
+        settings = audit()["settings"] | {"delete_branch_on_merge": True}
+        result = record_repository_admin_evidence(
+            original, audit(status="NEEDS_UPDATE", settings=settings)
+        )
+        admin = result["repository_administration"]
+        self.assertEqual(admin["reconciliation"]["status"], "NEEDS_UPDATE")
+        self.assertEqual(admin["reconciliation"]["readback"], "MISMATCH")
+
+    def test_gh024_does_not_mask_explicit_false_branch_deletion_mismatch(self):
+        original = manifest()
+        original["repository_administration"]["desired"]["delete_branch_on_merge"] = False
+        settings = audit()["settings"] | {"delete_branch_on_merge": True}
+        gh024 = {
+            "request_id": "gh024-explicit-false-policy",
+            "issue_number": 8085,
+            "terminal_status": "ok",
+            "run_url": "https://github.com/example/run/3",
+            "result_url": "https://github.com/example/issue/3#issuecomment-3",
+            "result_sha256": "f" * 64,
+            "readback_value": True,
+            "readback_at": "2026-12-18T06:02:00Z",
+            "authorization_issue_number": 747,
+            "data": {"verified": True, "allow_auto_merge": True},
+        }
+        result = record_repository_admin_evidence(
+            original, audit(status="NEEDS_UPDATE", settings=settings), gh024
+        )
+        admin = result["repository_administration"]
+        self.assertEqual(admin["reconciliation"]["status"], "UNKNOWN")
+        self.assertEqual(admin["reconciliation"]["readback"], "MATCH")
+
+
+
     def test_audit_retry_is_idempotent_and_different_request_is_rejected(self):
         first = record_repository_admin_evidence(manifest(), audit())
         retry = record_repository_admin_evidence(first, audit())
