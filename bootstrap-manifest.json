@@ -49,9 +49,7 @@
     }
   },
   "identity": {
-    "trusted_actor_ids": [
-      6056661
-    ]
+    "trusted_actor_ids": []
   },
   "verification": {
     "last_verified_at": "2026-12-06T18:42:19Z",
