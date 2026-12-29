@@ -75,7 +75,14 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
         "protocol_version": 1, "request_id": DISPATCH_REQUEST_ID,
         "operation": "workflow.dispatch", "repository": TARGET, "capability_id": "GH-001",
         "status": "dispatched",
-        "data": {"run_id": dispatched_run_id, "head_sha": SHA, "head_branch": "main"},
+        "data": {
+            "run_id": dispatched_run_id,
+            "repository": TARGET,
+            "request_id": DISPATCH_REQUEST_ID,
+            "workflow_path": ".github/workflows/initialize-template.yml",
+            "head_sha": SHA,
+            "head_branch": "main",
+        },
     }
     permission_issue = issue(
         588, "rest.request", PERMISSION_REQUEST_ID,
@@ -134,7 +141,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         self.assertEqual(self.validate(), ACTOR_ID)
 
     def test_rejects_non_admin_effective_permission(self):
-        with self.assertRaisesRegex(ValueError, "does not prove admin permission"):
+        with self.assertRaisesRegex(ValueError, "does not prove admin access"):
             self.validate(permission="write")
 
     def test_rejects_untrusted_gateway_request_author(self):
@@ -184,7 +191,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         )
 
     def test_rejects_dispatch_result_for_another_target_run(self):
-        with self.assertRaisesRegex(ValueError, "exact target workflow run"):
+        with self.assertRaisesRegex(ValueError, "exact initialization workflow run and SHA"):
             self.validate(dispatched_run_id=999)
 
     def test_rejects_stale_permission_issue(self):
