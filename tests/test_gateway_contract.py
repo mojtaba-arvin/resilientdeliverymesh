@@ -107,7 +107,7 @@ class GatewayInstallContractTests(unittest.TestCase):
             )
             self.assertEqual(
                 applied["destination_base_sha"],
-                "4d63058aef95477ef759a494cc3a4f5368498351",
+                "3efae9d2b5cd74ca19de8cbf4ba56e96d3df82a0",
             )
             self.assertNotEqual(applied["source_commit"], provenance["source_commit"])
             self.assertNotEqual(
