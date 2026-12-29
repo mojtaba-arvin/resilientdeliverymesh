@@ -105,7 +105,11 @@ def record_repository_admin_evidence(
     if legacy_unconfigured:
         if audit["status"] != "NOT_CONFIGURED" or audit["audit_status"] != "NOT_CONFIGURED":
             raise ValueError("a legacy manifest without desired state must have a NOT_CONFIGURED audit")
-    elif not isinstance(desired, dict) or desired.get("allow_auto_merge") is not True or desired.get("delete_branch_on_merge") is not True:
+    elif (
+        not isinstance(desired, dict)
+        or desired.get("allow_auto_merge") is not True
+        or type(desired.get("delete_branch_on_merge")) is not bool
+    ):
         raise ValueError("repository administration desired state is not the supported baseline")
     observed = administration.setdefault("observed", {})
     reconciliation = administration.setdefault("reconciliation", {})
@@ -168,7 +172,7 @@ def record_repository_admin_evidence(
             )
         elif (
             allow_auto_merge is True
-            and settings.get("delete_branch_on_merge") is True
+            and settings.get("delete_branch_on_merge") is desired["delete_branch_on_merge"]
             and audit["status"] == "MATCH"
             and rulesets_state == "PRESERVED"
             and branch_protection_state in {"CONFIGURED", "NOT_CONFIGURED"}
@@ -203,7 +207,7 @@ def record_repository_admin_evidence(
             audit["audit_status"] == "OBSERVED"
             and audit["status"] in {"MATCH", "NEEDS_UPDATE"}
             and all(type(value) is bool for value in settings.values())
-            and settings.get("delete_branch_on_merge") is True
+            and settings.get("delete_branch_on_merge") is desired["delete_branch_on_merge"]
             and rulesets_state == "PRESERVED"
             and branch_protection_state in {"CONFIGURED", "NOT_CONFIGURED"}
             and terminal_status == "ok"
