@@ -63,7 +63,7 @@ The installed target-local task-v1 workflow is deliberately read-only and limite
 
 The shared Bootstrap administration baseline defaults `delete_branch_on_merge=true`. This consumer intentionally overrides that one setting: `delete_branch_on_merge=false`. The owner requires task-branch deletion to remain a separate, evidence-backed Gateway GH-005 action after the exact PR is merged and all unique branch content and dependencies have been checked. GitHub must not silently delete a branch as a side effect of merging its PR.
 
-This is a stricter lifecycle control, not a relaxation of `main` protection. Repository-level Auto-merge remains enabled after administrator-authorized GH-024 reconciliation. Existing merge methods, Rulesets, required checks, and branch protections are preserved. Agents must use Gateway GH-005 for every task-branch deletion and verify read-after-delete; direct ref deletion and GitHub's automatic delete-on-merge setting are not permitted for this repository.
+This is a stricter lifecycle control, not a relaxation of `main` protection. Repository-level Auto-merge remains enabled after administrator-authorized GH-024 reconciliation. Existing merge methods, Rulesets, required checks, and branch protections are preserved. Agents must use Gateway GH-005 for every task-branch deletion and verify read-after-delete; direct ref deletion and GitHub's automatic delete-on-merge setting are not permitted for this repository. Every task PR must reference its exact linked open Issue in the PR body (for example, `Closes #N`); the branch type must match the Conventional Commit type in the Issue title, and the Issue remains open until the PR is merged.
 
 
 ### Manifest recording status
