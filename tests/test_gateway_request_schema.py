@@ -10,11 +10,11 @@ from jsonschema import Draft202012Validator, ValidationError
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "tests/fixtures/gateway-request-v1.schema.json"
 GATEWAY_REPOSITORY = "mojtaba-arvin/github-agent-gateway"
-GATEWAY_SKILL_VERSION = "0.3.3"
-BOOTSTRAP_TEMPLATE_SOURCE = "653aa7f005ee95a56cbf709ace7608cde36ac82a"
-GATEWAY_REF = "8b0b156156411db9cc4ba964e71cbe420a0dc75a"
-SCHEMA_BLOB_SHA = "fdc187eb8e39cbf139d4db69e296edfd389370dc"
-SCHEMA_SHA256 = "d8a1e2d7a7a44cd1a7138d9ea5010bbb36917b220a53aa3f2109b047e494a3e9"
+GATEWAY_SKILL_VERSION = "0.8.3"
+BOOTSTRAP_TEMPLATE_SOURCE = "92b040156a49e87f9dce5b8cb03bfb64d4ae9659"
+GATEWAY_REF = "e2735e19014b2be88633d346fc465056b153a3f2"
+SCHEMA_BLOB_SHA = "4b8be7796a82cb582a96febda00bb822cdd69f39"
+SCHEMA_SHA256 = "e076e2142eb142a54ed17144e78e3020cf9af68d4dfa1a064006856151a13f3f"
 
 
 class GatewayPinnedRequestSchemaTests(unittest.TestCase):
@@ -46,12 +46,14 @@ class GatewayPinnedRequestSchemaTests(unittest.TestCase):
         self.assertEqual(git_blob, SCHEMA_BLOB_SHA)
         self.assertEqual(hashlib.sha256(self.raw_schema).hexdigest(), SCHEMA_SHA256)
 
-    def test_gateway_v033_allows_current_source_for_template_updates_but_keeps_initial_adoption_allowlist(self):
+    def test_gateway_v083_allows_current_source_for_template_updates_but_keeps_initial_adoption_allowlist(self):
         params = self.schema["allOf"][0]["then"]["properties"]["params"]["oneOf"]
         initial_preview = next(item for item in params if item["properties"]["operation"].get("const") == "preview")
         template_update_preview = next(item for item in params if item["properties"]["operation"].get("const") == "template_update_preview")
-        self.assertEqual(initial_preview["properties"]["source_commit"]["const"], "f15d9003f51495a3998a972b7306a77f71852492")
+        self.assertEqual(initial_preview["properties"]["source_commit"]["const"], "876d8c1164c120be2a3c0fba8c6c67045ab32bc2")
         self.assertNotIn("const", template_update_preview["properties"]["source_commit"])
+        self.assertIn("92b040156a49e87f9dce5b8cb03bfb64d4ae9659", template_update_preview["properties"]["source_commit"]["enum"])
+        self.assertNotIn("8c2fb383426f0c8123d285a7e80034011f2c8adf", template_update_preview["properties"]["source_commit"]["enum"])
     def test_generated_ref_delete_envelope_passes_the_pinned_gateway_schema(self):
         envelope = {
             "schema_version": 1,
@@ -133,7 +135,7 @@ class GatewayPinnedRequestSchemaTests(unittest.TestCase):
         }
         self.validator.validate(envelope)
 
-    def test_existing_pr_template_update_preview_envelope_passes(self):
+    def test_existing_pr_template_update_preview_accepts_registered_historical_source(self):
         envelope = {
             "schema_version": 1,
             "request_id": "prefetchguard-template-preview-dev18-existing-pr",
@@ -153,7 +155,7 @@ class GatewayPinnedRequestSchemaTests(unittest.TestCase):
         }
         self.validator.validate(envelope)
 
-    def test_existing_pr_template_update_apply_envelope_passes(self):
+    def test_existing_pr_template_update_apply_accepts_registered_historical_source(self):
         envelope = {
             "schema_version": 1,
             "request_id": "prefetchguard-template-apply-dev18-existing-pr",

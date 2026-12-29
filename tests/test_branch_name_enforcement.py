@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from enforce_branch_name import enforce_created_ref, valid_branch_name
+from enforce_branch_name import enforce_created_ref, github_request, valid_branch_name
 
 
 class BranchNameValidationTests(unittest.TestCase):
@@ -44,32 +44,60 @@ class BranchNameValidationTests(unittest.TestCase):
         self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request), 0)
         self.assertEqual(calls, [])
 
-    def test_invalid_branch_is_deleted_and_absence_is_verified(self):
+    def test_invalid_branch_is_reported_without_mutating_ref(self):
         calls = []
-        def request(method, path, repository, token):
-            calls.append((method, path, repository, token))
-            if method == "GET":
-                raise urllib.error.HTTPError("url", 404, "not found", {}, None)
-        event = {
-            "ref_type": "branch",
-            "ref": "docs/issue-1005-automatic-rollout",
-            "repository": {"default_branch": "main"},
-        }
-        self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request), 1)
-        self.assertEqual(calls, [
-            ("DELETE", "git/refs/heads/docs/issue-1005-automatic-rollout", "owner/repo", "token"),
-            ("GET", "git/ref/heads/docs/issue-1005-automatic-rollout", "owner/repo", "token"),
-        ])
 
-    def test_already_absent_invalid_branch_is_reported_as_cleaned(self):
-        def request(method, path, repository, token):
-            raise urllib.error.HTTPError("url", 404, "not found", {}, None)
-        event = {
-            "ref_type": "branch",
-            "ref": "docs/issue-1005-automatic-rollout",
-            "repository": {"default_branch": "main"},
-        }
-        self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request), 1)
+        def request_fn(method, path, repository, token):
+            calls.append((method, path, repository, token))
+            return {
+                "ref": "refs/heads/docs/issue-1005-automatic-rollout",
+                "object": {"sha": "a" * 40},
+            }
+
+        event = {"ref_type": "branch", "ref": "docs/issue-1005-automatic-rollout", "repository": {"default_branch": "main"}}
+        self.assertEqual(
+            enforce_created_ref(event, "owner/repo", "token", request_fn), 1
+        )
+        self.assertEqual(
+            calls,
+            [("GET", "git/ref/heads/docs/issue-1005-automatic-rollout", "owner/repo", "token")],
+        )
+
+    def test_already_absent_invalid_branch_is_reported_without_mutation(self):
+        calls = []
+
+        def request_fn(method, path, repository, token):
+            calls.append((method, path, repository, token))
+            raise urllib.error.HTTPError(
+                "https://api.github.com", 404, "Not Found", {}, None
+            )
+
+        event = {"ref_type": "branch", "ref": "docs/issue-1005-automatic-rollout", "repository": {"default_branch": "main"}}
+        self.assertEqual(
+            enforce_created_ref(event, "owner/repo", "token", request_fn), 2
+        )
+        self.assertEqual(
+            calls,
+            [("GET", "git/ref/heads/docs/issue-1005-automatic-rollout", "owner/repo", "token")],
+        )
+
+    def test_write_methods_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "read-only"):
+            github_request(
+                "DELETE",
+                "git/refs/heads/docs/issue-1005-automatic-rollout",
+                "owner/repo",
+                "token",
+            )
+
+    def test_invalid_branch_readback_requires_full_head_sha(self):
+        def request_fn(method, path, repository, token):
+            return {"ref": "refs/heads/docs/issue-1005-automatic-rollout", "object": {}}
+
+        event = {"ref_type": "branch", "ref": "docs/issue-1005-automatic-rollout", "repository": {"default_branch": "main"}}
+        self.assertEqual(
+            enforce_created_ref(event, "owner/repo", "token", request_fn), 2
+        )
 
     def test_invalid_default_branch_is_never_deleted(self):
         calls = []
@@ -79,28 +107,6 @@ class BranchNameValidationTests(unittest.TestCase):
         self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request), 2)
         self.assertEqual(calls, [])
 
-    def test_failed_delete_is_not_reported_as_success(self):
-        def request(method, path, repository, token):
-            raise urllib.error.HTTPError("url", 403, "forbidden", {}, None)
-        event = {
-            "ref_type": "branch",
-            "ref": "docs/issue-1005-automatic-rollout",
-            "repository": {"default_branch": "main"},
-        }
-        with self.assertRaises(urllib.error.HTTPError):
-            enforce_created_ref(event, "owner/repo", "token", request)
-
-    def test_branch_that_remains_after_delete_fails_verification(self):
-        def request(method, path, repository, token):
-            if method == "GET":
-                return {"ref": "refs/heads/docs/issue-1005-automatic-rollout"}
-            return None
-        event = {
-            "ref_type": "branch",
-            "ref": "docs/issue-1005-automatic-rollout",
-            "repository": {"default_branch": "main"},
-        }
-        self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request), 2)
 
 
 if __name__ == "__main__":
