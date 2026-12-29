@@ -30,8 +30,30 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
         self.assertIs(admin["desired"]["delete_branch_on_merge"], False)
         self.assertEqual(admin["desired"]["merge_methods"], "PRESERVE_EXISTING")
         self.assertEqual(admin["desired"]["rulesets"], "PRESERVE_EXISTING")
-        self.assertEqual(admin["observed"]["status"], "NOT_OBSERVED")
+        observed = admin["observed"]
+        self.assertIn(observed["status"], {"NOT_OBSERVED", "OBSERVED"})
         self.assertEqual(admin["reconciliation"]["status"], "NOT_REQUESTED")
+        if observed["status"] == "OBSERVED":
+            self.assertEqual(observed["settings"], {
+                "allow_auto_merge": True,
+                "delete_branch_on_merge": False,
+                "allow_merge_commit": True,
+                "allow_rebase_merge": True,
+                "allow_squash_merge": True,
+            })
+            self.assertEqual(observed["rulesets"], "PRESERVED")
+            evidence = observed["evidence"]
+            self.assertEqual(evidence["source_merged_pr_number"], 17)
+            self.assertEqual(evidence["source_merge_sha"], "3cafe76553b25e3a9c3716d6130038654c2294d5")
+            self.assertEqual(evidence["audit_request_id"], "resilientdeliverymesh-admin-audit-20261229-03")
+            self.assertEqual(evidence["target_repository_id"], 1511054022)
+            self.assertEqual(evidence["branch_protection_state"], "NOT_CONFIGURED")
+            self.assertEqual(admin["reconciliation"]["gateway_operation"], "NOT_APPLICABLE")
+            self.assertEqual(admin["reconciliation"]["readback"], "MATCH")
+            terminal = admin["reconciliation"]["terminal_evidence"]
+            self.assertEqual(terminal["terminal_status"], "NOT_REQUESTED")
+            self.assertIs(terminal["readback_value"], True)
+            self.assertEqual(terminal["readback_at"], observed["observed_at"])
 
     def test_manifest_validation_accepts_admin_contract(self):
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
