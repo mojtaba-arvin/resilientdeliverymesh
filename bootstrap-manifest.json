@@ -772,42 +772,42 @@
       "rulesets": "PRESERVE_EXISTING"
     },
     "observed": {
-      "status": "NOT_OBSERVED",
-      "observed_at": null,
+      "status": "OBSERVED",
+      "observed_at": "2026-12-29T12:54:12.922690Z",
       "settings": {
-        "allow_auto_merge": null,
-        "delete_branch_on_merge": null,
-        "allow_merge_commit": null,
-        "allow_rebase_merge": null,
-        "allow_squash_merge": null
+        "allow_auto_merge": true,
+        "allow_merge_commit": true,
+        "allow_rebase_merge": true,
+        "allow_squash_merge": true,
+        "delete_branch_on_merge": false
       },
-      "rulesets": "UNVERIFIED",
+      "rulesets": "PRESERVED",
       "evidence": {
-        "source_merged_pr_number": null,
-        "source_merge_sha": null,
-        "audit_request_id": null,
-        "audit_idempotency_key": null,
-        "manifest_blob_sha": null,
-        "target_repository_id": null,
-        "gateway_sha": null,
-        "rulesets_sha256": null,
-        "branch_protection_state": null
+        "source_merged_pr_number": 17,
+        "source_merge_sha": "3cafe76553b25e3a9c3716d6130038654c2294d5",
+        "audit_request_id": "resilientdeliverymesh-admin-audit-20261229-03",
+        "audit_idempotency_key": "731487806cfb066f1e745d282b7c2b6c207959605337d55b7f4fb68d9d9b9615",
+        "manifest_blob_sha": "2f424537736cffebb286d2a3a39b47e15baa6755",
+        "target_repository_id": 1511054022,
+        "gateway_sha": "cbc23f55eb7e855cb00c357a723d7563ad685c89",
+        "rulesets_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "branch_protection_state": "NOT_CONFIGURED"
       }
     },
     "reconciliation": {
       "status": "NOT_REQUESTED",
-      "gateway_operation": "GH-024",
+      "gateway_operation": "NOT_APPLICABLE",
       "request_id": null,
-      "readback": "NOT_ATTEMPTED",
+      "readback": "MATCH",
       "terminal_evidence": {
         "request_id": null,
         "issue_number": null,
-        "terminal_status": null,
+        "terminal_status": "NOT_REQUESTED",
         "run_url": null,
         "result_url": null,
         "result_sha256": null,
-        "readback_value": null,
-        "readback_at": null,
+        "readback_value": true,
+        "readback_at": "2026-12-29T12:54:12.922690Z",
         "authorization_issue_number": null
       }
     }
